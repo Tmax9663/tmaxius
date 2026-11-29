@@ -288,6 +288,10 @@ html[data-theme="light"] .seal .core{
 }
 /* 圖與字緊貼、整體置中 */
 .seal .core img{width:54%;height:auto;margin:0 auto;filter:drop-shadow(0 6px 12px rgba(139,82,16,.25))}
+.seal .core img.profile-photo{
+  width:100%;height:100%;margin:0;object-fit:cover;
+  filter:none;
+}
 /* 主題切換時只顯示其中一張（這裡要壓過上面的 display，否則兩張都出現） */
 .seal .core .mark-img.mark-dark{display:none}
 .seal .core .mark-img.mark-light{display:none}
@@ -606,9 +610,7 @@ html[data-theme="light"] footer{border-top-color:#e8dcc4}
         <div class="ring"></div>
         <div class="ring"></div>
         <div class="core" id="sealCore" role="button" tabindex="0" aria-label="Tmaxius Smart Tech">
-          <img class="mark-img mark-dark" src="mark-gold-core.png" alt="" width="209" height="234" />
-          <img class="mark-img mark-light" src="mark-amber-core.png" alt="" width="209" height="234" />
-          <small>Smart Tech</small>
+          <img class="profile-photo" src="tmaxius.png" alt="Tmaxius profile picture" width="800" height="800" />
         </div>
         <div class="trigram" style="--a:0deg"><span>☰</span></div>
         <div class="trigram" style="--a:45deg"><span>☱</span></div>
