@@ -10,7 +10,7 @@
 <meta property="og:title" content="Tmax · Tmaxius — Software Developer & Designer">
 <meta property="og:description" content="One pair of hands from database to print. Web · Mobile · Kiosk & POS · Hardware · Design. Penang, Malaysia.">
 <meta property="og:url" content="https://www.tmaxius.com/c/tmax">
-<meta property="og:image" content="https://www.tmaxius.com/c/tmax/og.jpg">
+<meta property="og:image" content="https://www.tmaxius.com/c/tmax/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#123C8C">
 <script type="application/ld+json">
@@ -31,7 +31,8 @@ a{color:var(--navy)}
 .lang{position:absolute;top:12px;right:12px;display:flex;gap:4px}
 .lang button{border:1px solid #C9D9F0;background:#fff;color:var(--navy);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
 .lang button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.avatar{width:86px;height:86px;margin:22px auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy2));color:#fff;display:grid;place-items:center;font-size:42px;font-weight:800;font-style:italic;position:relative;box-shadow:0 8px 22px rgba(18,60,140,.28)}
+.avatar{width:86px;height:86px;margin:22px auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy2));color:#fff;display:grid;place-items:center;position:relative;overflow:visible;box-shadow:0 8px 22px rgba(18,60,140,.28)}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .avatar i{position:absolute;top:6px;right:8px;width:14px;height:14px;border-radius:50%;background:var(--orange)}
 h1{font-size:30px;color:var(--navy2);letter-spacing:.5px}
 .role{color:var(--mut);font-size:14px;margin-top:2px}
@@ -92,7 +93,7 @@ dialog .btn{padding:9px 16px;font-size:14px}
   <div class="lang" role="group" aria-label="Language">
     <button data-lang="en">EN</button><button data-lang="zh">中文</button><button data-lang="ms">BM</button>
   </div>
-  <div class="avatar" aria-hidden="true">T<i></i></div>
+  <div class="avatar"><img src="tmaxius.png" alt="Tmax"><i></i></div>
   <h1>Tmax</h1>
   <p class="role" data-i18n="role"></p>
   <p class="avail"><span class="pulse"></span><span data-i18n="avail"></span></p>
@@ -185,7 +186,7 @@ $("#shareBtn").onclick=async()=>{const d={title:document.title,text:"Tmax · Tma
   try{if(navigator.share){await navigator.share(d);return}throw 0}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(URL_CARD);toast(t("copied"))}catch(e){prompt("Copy:",URL_CARD)}};
 const dlg=$("#qrDlg");
-$("#qrBtn").onclick=()=>{$("#qrImg").src="/c/"+SLUG+"/qr/tmax-qr.png";dlg.showModal()};
+$("#qrBtn").onclick=()=>{$("#qrImg").src="/c/"+SLUG+"/qr";dlg.showModal()};
 $("#qrClose").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("#leadForm").onsubmit=async e=>{
