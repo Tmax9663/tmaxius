@@ -13,7 +13,12 @@ body{
   display:flex;flex-direction:column;align-items:center;
   min-height:100vh;padding:15px;
   user-select:none;
+  scrollbar-width:thin;scrollbar-color:rgba(240,192,96,.35) rgba(10,10,26,.6);
 }
+body::-webkit-scrollbar{width:10px}
+body::-webkit-scrollbar-track{background:rgba(10,10,26,.6)}
+body::-webkit-scrollbar-thumb{background:rgba(240,192,96,.3);border-radius:5px}
+body::-webkit-scrollbar-thumb:hover{background:rgba(240,192,96,.55)}
 h1{font-size:26px;color:#f0c060;text-shadow:0 0 20px rgba(240,192,96,.5);margin-bottom:4px}
 .sub{font-size:13px;color:#777;margin-bottom:10px}
 svg{width:min(96vw,700px);height:min(96vw,700px)}
@@ -29,7 +34,7 @@ svg{width:min(96vw,700px);height:min(96vw,700px)}
 .controls button:active{transform:scale(.95)}
 .controls button:disabled{opacity:.4;cursor:not-allowed}
 
-/* Active state for Shenqiang/Shenqing buttons */
+/* Active state for Shenqiang/Shenruo buttons */
 .controls button.active {
   background: rgba(240, 192, 96, 0.35);
   box-shadow: 0 0 20px rgba(240, 192, 96, 0.6);
@@ -38,33 +43,36 @@ svg{width:min(96vw,700px);height:min(96vw,700px)}
   font-weight: bold;
 }
 
-#spin-btn{
-  border-color:#f472b6;
-  color:#f472b6;
-  background:rgba(244,114,182,.08);
-  position:relative;
-  overflow:hidden;
+/* 日主 = 老虎机按钮：长按蓄力 · 松开滑行 */
+#rz-group{
+  cursor:pointer;
+  touch-action:none;
+  -webkit-tap-highlight-color:transparent;
 }
-#spin-btn:hover{
-  background:rgba(244,114,182,.25);
-  box-shadow:0 0 18px rgba(244,114,182,.4);
-}
-#spin-btn.spinning{
-  background:rgba(244,114,182,.35);
-  box-shadow:0 0 25px rgba(244,114,182,.6);
-  animation:pulse 0.6s ease-in-out infinite alternate;
-}
-#spin-btn.coasting{
-  background:rgba(244,114,182,.2);
-  animation:pulse 1.2s ease-in-out infinite alternate;
-}
+#rz-group:hover #rz-circle{stroke-width:4}
+/* 旋转时五行颜色即时切换（关闭过渡，随刻度同步换色） */
+#rz-group.spinning #rz-circle,
+#rz-group.coasting #rz-circle{transition:none}
+#rz-group.spinning{animation:pulse 0.6s ease-in-out infinite alternate}
+#rz-group.coasting{animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes pulse{
-  from{box-shadow:0 0 15px rgba(244,114,182,.4)}
-  to{box-shadow:0 0 30px rgba(244,114,182,.8)}
+  from{filter:drop-shadow(0 0 6px rgba(244,114,182,.45))}
+  to{filter:drop-shadow(0 0 20px rgba(244,114,182,.9))}
 }
-#spin-btn .hint{
-  display:block;font-size:10px;opacity:.6;margin-top:2px;
+
+/* 音效开关 */
+#btn-sound.muted{
+  border-color:rgba(224,213,192,.35);
+  color:rgba(224,213,192,.65);
+  background:rgba(255,255,255,.04);
 }
+
+/* 滚动条融入配色 */
+.table-wrapper{scrollbar-width:thin;scrollbar-color:rgba(240,192,96,.35) rgba(240,192,96,.06)}
+.table-wrapper::-webkit-scrollbar{height:8px}
+.table-wrapper::-webkit-scrollbar-track{background:rgba(240,192,96,.06);border-radius:4px}
+.table-wrapper::-webkit-scrollbar-thumb{background:rgba(240,192,96,.35);border-radius:4px}
+.table-wrapper::-webkit-scrollbar-thumb:hover{background:rgba(240,192,96,.6)}
 
 .table-wrapper{
   margin-top:12px;
@@ -197,19 +205,16 @@ svg{width:min(96vw,700px);height:min(96vw,700px)}
 </head>
 <body>
 <h1>☯ 十神 · 五行 相生相克图</h1>
-<p class="sub">转动内环五行，使对应元素对齐十神方位（如日主为火，则转"火"至比劫位）</p>
+<!-- <p class="sub">转动内环五行，使对应元素对齐十神方位（如日主为火，则转"火"至比劫位）<br>🎰 长按中心「日主」蓄力 · 松开滑行</p> -->
 
 <svg id="svg" viewBox="0 0 700 700"></svg>
 
 <div class="controls">
   <button id="btn-ccw" onclick="rotate(-1)">↺ 逆转 72°</button>
   <button id="btn-cw" onclick="rotate(1)">↻ 顺转 72°</button>
-  <button id="spin-btn">
-    🎰 老虎机
-    <span class="hint" id="spin-hint">长按蓄力 · 松开滑行</span>
-  </button>
   <button id="btn-shenqiang" onclick="setBlink('shenqiang')">身强</button>
-  <button id="btn-shenqing" onclick="setBlink('shenqing')">身轻</button>
+  <button id="btn-shenruo" onclick="setBlink('shenruo')">身弱</button>
+  <button id="btn-sound" onclick="toggleSound()" aria-pressed="false" style="display: none;">🔊 音效</button>
 </div>
 
 <div id="fortune"></div>
@@ -227,11 +232,11 @@ svg{width:min(96vw,700px);height:min(96vw,700px)}
 const CX=350,CY=350,OR=232,IR=122,NOR=50,NIR=34;
 
 const TG=[
-  {p:['比肩','劫财'],g:'比劫'},   // index 0: 身轻
+  {p:['比肩','劫财'],g:'比劫'},   // index 0: 身弱
   {p:['食神','伤官'],g:'食伤'},   // index 1: 身强
   {p:['正财','偏财'],g:'财星'},   // index 2: 身强
   {p:['正官','七杀'],g:'官杀'},   // index 3: 身强
-  {p:['正印','偏印'],g:'印星'}    // index 4: 身轻
+  {p:['正印','偏印'],g:'印星'}    // index 4: 身弱
 ];
 const WX=[
   {n:'木',c:'#22c55e',g:'#15803d'},
@@ -272,12 +277,14 @@ let audioCtx=null;
 let masterGain=null;
 let spinOsc=null;
 let spinGain=null;
+let muted=false;
+try{muted=localStorage.getItem('iogods-muted')==='1';}catch(e){}
 
 function initAudio(){
   if(audioCtx) return;
   audioCtx=new (window.AudioContext||window.webkitAudioContext)();
   masterGain=audioCtx.createGain();
-  masterGain.gain.value=0.5;
+  masterGain.gain.value=muted?0:0.5;
   masterGain.connect(audioCtx.destination);
 }
 
@@ -336,6 +343,21 @@ function stopSpinSound(){
   spinOsc.stop(audioCtx.currentTime+0.2);
   spinOsc=null;
   spinGain=null;
+}
+
+function updateSoundBtn(){
+  const b=document.getElementById('btn-sound');
+  if(!b) return;
+  b.textContent=muted?'🔇 静音':'🔊 音效';
+  b.classList.toggle('muted',muted);
+  b.setAttribute('aria-pressed',muted?'true':'false');
+}
+
+function toggleSound(){
+  muted=!muted;
+  try{localStorage.setItem('iogods-muted',muted?'1':'0');}catch(e){}
+  if(masterGain) masterGain.gain.value=muted?0:0.5;
+  updateSoundBtn();
 }
 
 function playTick(){
@@ -469,7 +491,9 @@ function build(){
 
   h+=`<circle id="flash-ring" cx="${CX}" cy="${CY}" r="100" fill="url(#flash-grad)"/>`;
 
-  h+=`<g id="rz-group">`;
+  h+=`<g id="rz-group" role="button" aria-label="老虎机：长按蓄力，松开滑行">`;
+  h+=`<title>长按蓄力 · 松开滑行</title>`;
+  h+=`<circle cx="${CX}" cy="${CY}" r="62" fill="rgba(0,0,0,0)" pointer-events="all"/>`;
   h+=`<circle id="rz-circle" cx="${CX}" cy="${CY}" r="38" fill="#15803d" stroke="#22c55e" stroke-width="2.5" filter="url(#gl2)"/>`;
   h+=`<text id="rz-text" x="${CX}" y="${CY-2}" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">日主</text>`;
   h+=`<text id="rz-sub" x="${CX}" y="${CY+18}" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="11">太极</text>`;
@@ -532,6 +556,14 @@ function physicsLoop(time){
   if(currentTick!==lastTickAngle && Math.abs(velocity)>50){
     playTick();
     lastTickAngle=currentTick;
+    const wi=((currentTick%5)+5)%5;
+    const rzText=document.getElementById('rz-text');
+    const rzCircle=document.getElementById('rz-circle');
+    if(rzText) rzText.textContent=WX[wi].n;
+    if(rzCircle){
+      rzCircle.setAttribute('fill',WX[wi].g);
+      rzCircle.setAttribute('stroke',WX[wi].c);
+    }
   }
   
   renderAngle();
@@ -539,7 +571,7 @@ function physicsLoop(time){
 }
 
 function startSpin(){
-  if(coasting) return;
+  if(spinning||coasting) return;
   initAudio();
   if(audioCtx.state==='suspended') audioCtx.resume();
   
@@ -548,10 +580,10 @@ function startSpin(){
   lastTickAngle=Math.floor(currentAngle/72);
   playCoastSound._played=false;
   
-  const btn=document.getElementById('spin-btn');
-  btn.classList.add('spinning');
-  btn.classList.remove('coasting');
-  document.getElementById('spin-hint').textContent='蓄力中...';
+  const rz=document.getElementById('rz-group');
+  rz.classList.add('spinning');
+  rz.classList.remove('coasting','bounce');
+  document.getElementById('rz-sub').textContent='蓄力中...';
   document.getElementById('btn-ccw').disabled=true;
   document.getElementById('btn-cw').disabled=true;
   
@@ -565,19 +597,20 @@ function releaseSpin(){
   spinning=false;
   coasting=true;
   
-  const btn=document.getElementById('spin-btn');
-  btn.classList.remove('spinning');
-  btn.classList.add('coasting');
-  document.getElementById('spin-hint').textContent='滑行中...';
+  const rz=document.getElementById('rz-group');
+  rz.classList.remove('spinning');
+  rz.classList.add('coasting');
+  document.getElementById('rz-sub').textContent='滑行中...';
 }
 
 function onFullyStopped(){
   stopSpinSound();
   playLand();
   
-  const btn=document.getElementById('spin-btn');
-  btn.classList.remove('coasting');
-  document.getElementById('spin-hint').textContent='长按蓄力 · 松开滑行';
+  const rz=document.getElementById('rz-group');
+  rz.classList.remove('coasting');
+  document.getElementById('rz-text').textContent='日主';
+  document.getElementById('rz-sub').textContent='太极';
   document.getElementById('btn-ccw').disabled=false;
   document.getElementById('btn-cw').disabled=false;
   
@@ -668,7 +701,7 @@ function rotate(d){
   update();
 }
 
-// ============ 身强 / 身轻 闪烁控制逻辑 (同步 SVG 与 表格) ============
+// ============ 身强 / 身弱 闪烁控制逻辑 (同步 SVG 与 表格) ============
 function clearBlink() {
   // 清除 SVG 高亮
   document.querySelectorAll('.tg-group').forEach(el => el.classList.remove('blink'));
@@ -676,21 +709,21 @@ function clearBlink() {
   document.querySelectorAll('#info th, #info td').forEach(el => el.classList.remove('blink'));
   // 清除按钮激活状态
   document.getElementById('btn-shenqiang').classList.remove('active');
-  document.getElementById('btn-shenqing').classList.remove('active');
+  document.getElementById('btn-shenruo').classList.remove('active');
 }
 
 function setBlink(type) {
   clearBlink(); // 先清除所有高亮
   
-  if (type === 'shenqing') {
-    // 身轻：比肩/劫财 (index 0) 和 偏印/正印 (index 4)
+  if (type === 'shenruo') {
+    // 身弱：比肩/劫财 (index 0) 和 偏印/正印 (index 4)
     document.querySelector('.tg-index-0').classList.add('blink');
     document.querySelector('.tg-index-4').classList.add('blink');
     
     document.querySelector('.tg-col-0').classList.add('blink');
     document.querySelector('.tg-col-4').classList.add('blink');
     
-    document.getElementById('btn-shenqing').classList.add('active');
+    document.getElementById('btn-shenruo').classList.add('active');
   } 
   else if (type === 'shenqiang') {
     // 身强：食神/伤官 (index 1), 偏财/正财 (index 2), 七杀/正官 (index 3)
@@ -706,16 +739,20 @@ function setBlink(type) {
   }
 }
 
-const spinBtn=document.getElementById('spin-btn');
-spinBtn.addEventListener('mousedown',startSpin);
-spinBtn.addEventListener('mouseup',releaseSpin);
-spinBtn.addEventListener('mouseleave',releaseSpin);
-spinBtn.addEventListener('touchstart',(e)=>{e.preventDefault();startSpin();});
-spinBtn.addEventListener('touchend',(e)=>{e.preventDefault();releaseSpin();});
-spinBtn.addEventListener('touchcancel',releaseSpin);
-
+// 先构建 SVG（rz-group 在 build() 里才生成），再绑定事件
 build();
 update();
+updateSoundBtn();
+
+// 日主即老虎机：按住蓄力，松开滑行（在任意位置松开均有效）
+const rzGroup=document.getElementById('rz-group');
+rzGroup.addEventListener('mousedown',(e)=>{if(e.button===0)startSpin();});
+window.addEventListener('mouseup',releaseSpin);
+rzGroup.addEventListener('touchstart',(e)=>{e.preventDefault();startSpin();},{passive:false});
+window.addEventListener('touchend',(e)=>{if(spinning){e.preventDefault();releaseSpin();}},{passive:false});
+window.addEventListener('touchcancel',releaseSpin);
+window.addEventListener('blur',releaseSpin);
+rzGroup.addEventListener('contextmenu',(e)=>e.preventDefault());
 </script>
 </body>
 </html>
